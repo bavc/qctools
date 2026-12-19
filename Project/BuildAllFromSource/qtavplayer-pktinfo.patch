@@ -1,16 +1,16 @@
-From 2f5f428c8a51381e9a5d31b41090215a69dcbab3 Mon Sep 17 00:00:00 2001
+From b9304c492e4fa75c6561f1b47a074cc2618deb5b Mon Sep 17 00:00:00 2001
 From: Maxime Gervais <gervais.maxime@gmail.com>
 Date: Sun, 21 Jun 2026 16:26:38 +0200
 Subject: [PATCH] QTAVPlayer patches
 
 Signed-off-by: Maxime Gervais <gervais.maxime@gmail.com>
 ---
- .../src/QtAVPlayer/qavcodec.cpp               |  3 ++
- .../src/QtAVPlayer/qavdemuxer.cpp             | 30 ++++++++++++++++++-
+ src/QtAVPlayer/qavcodec.cpp   |  3 +++
+ src/QtAVPlayer/qavdemuxer.cpp | 30 +++++++++++++++++++++++++++++-
  2 files changed, 32 insertions(+), 1 deletion(-)
 
 diff --git a/qctools-QtAVPlayer/src/QtAVPlayer/qavcodec.cpp b/qctools-QtAVPlayer/src/QtAVPlayer/qavcodec.cpp
-index d4b9afe..cefde54 100644
+index d4b9afe..460cbf9 100644
 --- a/qctools-QtAVPlayer/src/QtAVPlayer/qavcodec.cpp
 +++ b/qctools-QtAVPlayer/src/QtAVPlayer/qavcodec.cpp
 @@ -66,6 +66,9 @@ bool QAVCodec::open(AVStream *stream, AVDictionary** opts)
@@ -87,5 +87,5 @@ index 5f6e2eb..8169b1d 100644
              if (bsf_ret < 0 && bsf_ret != AVERROR_EOF && bsf_ret != AVERROR(EAGAIN)) {
                  qWarning() << "Error applying bitstream filters to an output:" << bsf_ret;
 -- 
-2.54.0
+2.56.1
 

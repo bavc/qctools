@@ -1,4 +1,4 @@
-From 356b6912790abd619bb2da799f0e08e05a4fccb5 Mon Sep 17 00:00:00 2001
+From a68dd662393537e9bf2423123e2bb700d1fd9689 Mon Sep 17 00:00:00 2001
 From: Maxime Gervais <gervais.maxime@gmail.com>
 Date: Sun, 8 Nov 2026 13:06:23 +0100
 Subject: [PATCH] Allow FFmpeg libraries with a custom suffix
@@ -8,8 +8,8 @@ FFmpeg built with --build-suffix=-ma installs libraries such as libavcodec-ma an
 The suffix is empty by default, preserving the names used by regular
 FFmpeg builds.
 ---
- qctools-QtAVPlayer/src/QtAVPlayer/QtAVPlayer.cmake | 18 ++++++++++--------
- qctools-QtAVPlayer/src/QtAVPlayer/QtAVPlayer.pri   |  3 ++-
+ src/QtAVPlayer/QtAVPlayer.cmake | 18 ++++++++++--------
+ src/QtAVPlayer/QtAVPlayer.pri   |  3 ++-
  2 files changed, 12 insertions(+), 9 deletions(-)
 
 diff --git a/qctools-QtAVPlayer/src/QtAVPlayer/QtAVPlayer.cmake b/qctools-QtAVPlayer/src/QtAVPlayer/QtAVPlayer.cmake
@@ -21,9 +21,6 @@ index 970a2dc..dc59fdd 100644
  option(QT_AVPLAYER_CUDA "Enable CUDA" OFF)
  option(QT_AVPLAYER_VULKAN "Enable Vulkan" OFF)
 -
-+set(QT_AVPLAYER_FFMPEG_LIBRARY_SUFFIX "" CACHE STRING
-+    "Suffix appended to FFmpeg library names (for example, -ma)")
-+
 -find_library(AVDEVICE_LIBRARY REQUIRED NAMES avdevice)
 -find_library(AVCODEC_LIBRARY REQUIRED NAMES avcodec)
 -find_library(AVFILTER_LIBRARY REQUIRED NAMES avfilter)
@@ -31,6 +28,9 @@ index 970a2dc..dc59fdd 100644
 -find_library(AVUTIL_LIBRARY REQUIRED NAMES avutil)
 -find_library(SWRESAMPLE_LIBRARY REQUIRED NAMES swresample)
 -find_library(SWSCALE_LIBRARY REQUIRED NAMES swscale)
++set(QT_AVPLAYER_FFMPEG_LIBRARY_SUFFIX "" CACHE STRING
++    "Suffix appended to FFmpeg library names (for example, -ma)")
++
 +find_library(AVDEVICE_LIBRARY REQUIRED NAMES avdevice${QT_AVPLAYER_FFMPEG_LIBRARY_SUFFIX})
 +find_library(AVCODEC_LIBRARY REQUIRED NAMES avcodec${QT_AVPLAYER_FFMPEG_LIBRARY_SUFFIX})
 +find_library(AVFILTER_LIBRARY REQUIRED NAMES avfilter${QT_AVPLAYER_FFMPEG_LIBRARY_SUFFIX})
@@ -55,5 +55,5 @@ index ed50515..f07fede 100644
  
  PRIVATE_HEADERS += \
 -- 
-2.56.0
+2.56.1
 
