@@ -1,18 +1,18 @@
-From 19d9897926326d5fa6f1130833fbccc0dfd79c2d Mon Sep 17 00:00:00 2001
+From bd6880175ae568c26e338b603e026d32d37ea38c Mon Sep 17 00:00:00 2001
 From: Maxime Gervais <gervais.maxime@gmail.com>
 Date: Sun, 4 Oct 2026 21:23:05 +0200
 Subject: [PATCH] Add an option to automatically download hardware-decoded
  frame
 
 ---
- ../src/QtAVPlayer/qavfiltergraph.cpp      |  4 +-
- ../src/QtAVPlayer/qavfiltergraph_p.h      |  2 +-
- ../src/QtAVPlayer/qavfilters.cpp          |  5 ++-
- ../src/QtAVPlayer/qavfilters_p.h          |  3 +-
- ../src/QtAVPlayer/qavplayer.cpp           | 20 ++++++++-
- ../src/QtAVPlayer/qavplayer.h             | 13 ++++++
- ../src/QtAVPlayer/qavvideoinputfilter.cpp | 62 +++++++++++++++++++++++++-
- ../src/QtAVPlayer/qavvideoinputfilter_p.h |  2 +-
+ src/QtAVPlayer/qavfiltergraph.cpp      |  4 +-
+ src/QtAVPlayer/qavfiltergraph_p.h      |  2 +-
+ src/QtAVPlayer/qavfilters.cpp          |  5 ++-
+ src/QtAVPlayer/qavfilters_p.h          |  3 +-
+ src/QtAVPlayer/qavplayer.cpp           | 20 ++++++++-
+ src/QtAVPlayer/qavplayer.h             | 13 ++++++
+ src/QtAVPlayer/qavvideoinputfilter.cpp | 62 +++++++++++++++++++++++++-
+ src/QtAVPlayer/qavvideoinputfilter_p.h |  2 +-
  8 files changed, 102 insertions(+), 9 deletions(-)
 
 diff --git a/qctools-QtAVPlayer/src/QtAVPlayer/qavfiltergraph.cpp b/qctools-QtAVPlayer/src/QtAVPlayer/qavfiltergraph.cpp
@@ -164,26 +164,26 @@ index 3731915..56fb407 100644
      void inputVideoCodecChanged(const QString &codec);
      void inputOptionsChanged(const QMap<QString, QString> &opts);
 diff --git a/qctools-QtAVPlayer/src/QtAVPlayer/qavvideoinputfilter.cpp b/qctools-QtAVPlayer/src/QtAVPlayer/qavvideoinputfilter.cpp
-index cd84f90..a82e7a7 100644
+index de13197..0ddefb9 100644
 --- a/qctools-QtAVPlayer/src/QtAVPlayer/qavvideoinputfilter.cpp
 +++ b/qctools-QtAVPlayer/src/QtAVPlayer/qavvideoinputfilter.cpp
-@@ -15,6 +15,7 @@ extern "C" {
- #include <libavformat/avformat.h>
+@@ -16,6 +16,7 @@ extern "C" {
  #include <libavfilter/buffersrc.h>
+ #include <libavfilter/version.h>
  #include <libavutil/bprint.h>
 +#include <libavutil/pixdesc.h>
  #include <libavcodec/avcodec.h>
  }
  
-@@ -34,6 +35,7 @@ public:
-     AVRational time_base{};
-     AVRational frame_rate{};
-     AVBufferRef *hw_frames_ctx = nullptr;
+@@ -39,6 +40,7 @@ public:
+     enum AVColorSpace color_space = AVCOL_SPC_UNSPECIFIED;
+     enum AVColorRange color_range = AVCOL_RANGE_UNSPECIFIED;
+ #endif
 +    bool autoDownloadHWFrames = false;
  };
  
  QAVVideoInputFilter::QAVVideoInputFilter()
-@@ -41,10 +43,11 @@ QAVVideoInputFilter::QAVVideoInputFilter()
+@@ -46,10 +48,11 @@ QAVVideoInputFilter::QAVVideoInputFilter()
  {
  }
  
@@ -196,16 +196,16 @@ index cd84f90..a82e7a7 100644
      const auto &frm = frame.frame();
      const auto &stream = frame.stream().stream();
      // Use codec's hw frame ctx
-@@ -84,6 +87,8 @@ QAVVideoInputFilter &QAVVideoInputFilter::operator=(const QAVVideoInputFilter &o
-     d->sample_aspect_ratio = other.d_func()->sample_aspect_ratio;
-     d->time_base = other.d_func()->time_base;
-     d->frame_rate = other.d_func()->frame_rate;
+@@ -97,6 +100,8 @@ QAVVideoInputFilter &QAVVideoInputFilter::operator=(const QAVVideoInputFilter &o
+     d->color_space = other.d_func()->color_space;
+     d->color_range = other.d_func()->color_range;
+ #endif
 +    d->hw_frames_ctx = other.d_func()->hw_frames_ctx;
 +    d->autoDownloadHWFrames = other.d_func()->autoDownloadHWFrames;
      return *this;
  }
  
-@@ -124,6 +129,61 @@ int QAVVideoInputFilter::configure(AVFilterGraph *graph, AVFilterInOut *in)
+@@ -141,6 +146,61 @@ int QAVVideoInputFilter::configure(AVFilterGraph *graph, AVFilterInOut *in)
          return ret;
      }
  
@@ -281,5 +281,5 @@ index dfb3d7c..6775fbe 100644
      ~QAVVideoInputFilter();
      QAVVideoInputFilter &operator=(const QAVVideoInputFilter &other);
 -- 
-2.55.0
+2.56.1
 
