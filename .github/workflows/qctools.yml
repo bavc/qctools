@@ -2,6 +2,9 @@ name: qctools
 
 on: [push, pull_request]
 
+env:
+  QWT_URL: https://sourceforge.net/projects/qwt/files/qwt/6.3.0/qwt-6.3.0.tar.bz2
+
 jobs:
 
   build-macos-brew:
@@ -140,7 +143,9 @@ jobs:
 
     - name: Build qwt
       run: |
-        git clone --branch qwt-6.3 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        curl -fL "$QWT_URL" -o ../qwt.tar.bz2
+        mkdir -p ../qwt
+        tar xjf ../qwt.tar.bz2 --strip-components=1 -C ../qwt
         cd ../qwt
         qmake -r
         make -j4
@@ -209,7 +214,9 @@ jobs:
 
     - name: Build qwt
       run: |
-        git clone --branch qwt-6.3 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        curl -fL "$QWT_URL" -o ../qwt.tar.bz2
+        mkdir -p ../qwt
+        tar xjf ../qwt.tar.bz2 --strip-components=1 -C ../qwt
         cd ../qwt
         sed -i '' 's/^QWT_CONFIG     += QwtOpenGL$/QWT_CONFIG     -= QwtOpenGL/g' qwtconfig.pri
         cat qwtconfig.pri
@@ -283,7 +290,9 @@ jobs:
 
     - name: Build qwt
       run: |
-        git clone --branch qwt-6.3 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        curl -fL "$QWT_URL" -o ../qwt.tar.bz2
+        mkdir -p ../qwt
+        tar xjf ../qwt.tar.bz2 --strip-components=1 -C ../qwt
         cd ../qwt
         qmake -r
         make -j4
@@ -363,7 +372,9 @@ jobs:
 
     - name: Build qwt
       run: |
-        git clone --branch qwt-6.3 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        curl -fL "$QWT_URL" -o ../qwt.tar.bz2
+        mkdir -p ../qwt
+        tar xjf ../qwt.tar.bz2 --strip-components=1 -C ../qwt
         cd ../qwt
         qmake -r
         make -j4
@@ -447,7 +458,9 @@ jobs:
     - name: Download and configure qwt
       shell: bash
       run: |
-        git clone --branch qwt-6.3 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        curl -fL "$QWT_URL" -o ../qwt.tar.bz2
+        mkdir -p ../qwt
+        tar xjf ../qwt.tar.bz2 --strip-components=1 -C ../qwt
         cp .github/workflows/qwtconfig.pri ../qwt
         cd ../qwt
         qmake -r
@@ -528,7 +541,9 @@ jobs:
     - name: Download and configure qwt
       shell: bash
       run: |
-        git clone --branch qwt-6.3 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        curl -fL "$QWT_URL" -o ../qwt.tar.bz2
+        mkdir -p ../qwt
+        tar xjf ../qwt.tar.bz2 --strip-components=1 -C ../qwt
         cp .github/workflows/qwtconfig.pri ../qwt
         cd ../qwt
         qmake -r
@@ -619,7 +634,9 @@ jobs:
 
     - name: Download and configure qwt
       run: |
-        git clone --branch qwt-6.3 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        curl.exe -fL "$env:QWT_URL" -o ../qwt.tar.bz2
+        New-Item -ItemType Directory -Force -Path ../qwt | Out-Null
+        tar -xjf ../qwt.tar.bz2 --strip-components=1 -C ../qwt
         copy .github\workflows\qwtconfig.pri ..\qwt
         cd ../qwt
         qmake -r
@@ -704,7 +721,9 @@ jobs:
 
     - name: Download and configure qwt
       run: |
-        git clone --branch qwt-6.3 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        curl.exe -fL "$env:QWT_URL" -o ../qwt.tar.bz2
+        New-Item -ItemType Directory -Force -Path ../qwt | Out-Null
+        tar -xjf ../qwt.tar.bz2 --strip-components=1 -C ../qwt
         copy .github\workflows\qwtconfig.pri ..\qwt
         cd ../qwt
         qmake -r
