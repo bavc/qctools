@@ -1,4 +1,10 @@
-%define qctools_version           1.4
+# Copyright (c) 2010 info@mediaarea.net
+# This file and all modifications and additions to the pristine
+# package are under the same license as the package itself.
+
+# norootforbuild
+
+%global qctools_version		1.4
 
 Name:           qctools
 Version:        %{qctools_version}
@@ -9,7 +15,7 @@ Group:          Applications/Multimedia
 License:        BSD-2-Clause
 URL:            http://MediaArea.net
 Packager:       MediaArea.net SARL <info@mediaarea.net>
-Source0:        %{name}_%{version}-1.tar.gz
+Source0:        %{name}_%{version}.tar.xz
 
 Prefix:         %{_prefix}
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root
@@ -193,5 +199,3 @@ install -m 644  qctools/Project/GNU/GUI/qctools.metainfo.xml %{buildroot}%{_data
 %{_bindir}/qcli
 
 %changelog
-* Thu Mar 13 2025 MediaArea.net SARL <info@mediaarea.net> - 25.03
-- See History.txt for more information
