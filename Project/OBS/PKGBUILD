@@ -7,8 +7,8 @@ pkgrel=1
 pkgdesc="QCTools (Quality Control Tools for Video Preservation)"
 url="http://mediaarea.net"
 license=('GPL')
-source=(${pkgname}_${pkgver}-1.tar.gz)
-md5sums=('00000000000000000000000000000000')
+source=(${pkgname}_${pkgver}.tar.xz)
+sha256sums=('SKIP')
 arch=('x86_64')
 
 depends=('qt6-base' 'qt6-svg' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'qt6-declarative' 'freetype2' 'harfbuzz' 'zlib' 'vulkan-headers' 'ffmpeg-ma')

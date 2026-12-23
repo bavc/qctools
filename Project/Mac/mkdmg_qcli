@@ -1,7 +1,15 @@
 #!/bin/sh
 APPNAME="qcli"
-SIGNATURE="MediaArea.net"
+SIGNATURE="${MACOS_CODESIGN_IDENTITY}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Sign only when an identity is provided, so that the package can also be
+# built without the Developer ID certificates
+codesign_file() {
+    if [ -n "${SIGNATURE}" ] ; then
+        codesign "$@"
+    fi
+}
 
 DMG="tmp-${APPNAME}.dmg"
 FILES="tmp-${APPNAME}"
@@ -24,11 +32,15 @@ cp -R "../QtCreator/build/qctools-cli/${APPNAME}" "${FILES}_root/usr/local/bin"
 bundle_ffmpeg_dylibs "${FILES}_root/usr/local/lib/qcli/lib" "@executable_path/../lib/qcli/lib" "${FILES}_root/usr/local/bin/${APPNAME}" || exit 1
 
 for DYLIB in "${FILES}_root/usr/local/lib/qcli/lib"/*.dylib ; do
-    codesign --options=runtime -f -s "Developer ID Application: ${SIGNATURE}" --verbose "${DYLIB}"
+    codesign_file --options=runtime -f -s "Developer ID Application: ${SIGNATURE}" --verbose "${DYLIB}"
 done
-codesign --deep --options=runtime -f -s "Developer ID Application: ${SIGNATURE}" --verbose "${FILES}_root/usr/local/bin/${APPNAME}"
-pkgbuild --root "${FILES}_root" --identifier "net.mediaarea.${APPNAME}.mac" --sign "Developer ID Installer: ${SIGNATURE}" --version "$(<../version.txt)" "${FILES}/${APPNAME}.pkg"
-codesign --deep --options=runtime -f -s "Developer ID Application: ${SIGNATURE}" --verbose "${FILES}/${APPNAME}.pkg"
+codesign_file --deep --options=runtime -f -s "Developer ID Application: ${SIGNATURE}" --verbose "${FILES}_root/usr/local/bin/${APPNAME}"
+if [ -n "${SIGNATURE}" ] ; then
+    pkgbuild --root "${FILES}_root" --identifier "net.mediaarea.${APPNAME}.mac" --sign "Developer ID Installer: ${SIGNATURE}" --version "$(<../version.txt)" "${FILES}/${APPNAME}.pkg"
+else
+    pkgbuild --root "${FILES}_root" --identifier "net.mediaarea.${APPNAME}.mac" --version "$(<../version.txt)" "${FILES}/${APPNAME}.pkg"
+fi
+codesign_file --deep --options=runtime -f -s "Developer ID Application: ${SIGNATURE}" --verbose "${FILES}/${APPNAME}.pkg"
 
 cp ../../License.html "${FILES}/License.html"
 cp ../../History.txt "${FILES}/History.txt"
@@ -68,7 +80,7 @@ sleep 2
 
 # convert to compressed image, delete temp image
 hdiutil convert "$DMG" -format UDBZ -o "${APPNAME}.dmg"
-codesign --deep --options=runtime -f -s "Developer ID Application: ${SIGNATURE}" --verbose "${APPNAME}.dmg"
+codesign_file --deep --options=runtime -f -s "Developer ID Application: ${SIGNATURE}" --verbose "${APPNAME}.dmg"
 
 rm -rf "${FILES}_root"
 rm -rf "${FILES}"
