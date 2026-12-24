@@ -8,6 +8,7 @@ env:
 jobs:
 
   build-macos-brew:
+    if: false # macOS job disabled: not enough macOS runners at GitHub (remove this line for enabling it again)
     runs-on: macos-15
 
     steps:
@@ -62,6 +63,7 @@ jobs:
           make -j4
 
   build-macos-brew-Qt6:
+    if: false # macOS job disabled: not enough macOS runners at GitHub (remove this line for enabling it again)
     runs-on: macos-latest
 
     env: { 'HOMEBREW_NO_INSTALL_CLEANUP': '1', 'HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK': '1' }
@@ -111,6 +113,7 @@ jobs:
         make -j4
 
   build-macos-no-brew:
+    if: false # macOS job disabled: not enough macOS runners at GitHub (remove this line for enabling it again)
     runs-on: macos-15
 
     steps:
@@ -171,6 +174,7 @@ jobs:
         make -j4
 
   build-macos-no-brew-Qt6:
+    if: false # macOS job disabled: not enough macOS runners at GitHub (remove this line for enabling it again)
 
     strategy:
       matrix:
