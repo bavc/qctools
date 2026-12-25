@@ -20,11 +20,9 @@ EXECUTABLE="${APP}/Contents/MacOS/${APPNAME}"
 
 # Create the package
 rm -rf "${FILES}"
-rm -f "${DMG}"
 rm -f "${APPNAME}.dmg"
 
-mkdir "${FILES}"
-mkdir "${FILES}/.background"
+cp -R "${SCRIPT_DIR}/Skel/GUI" "${FILES}"
 cp -R "../QtCreator/build/qctools-gui/${APPNAME}.app" "${FILES}/"
 rm -rf "${FRAMEWORKS}"
 rm -rf "${APP}/Contents/Library"
@@ -40,45 +38,12 @@ codesign_file -f --deep --options=runtime -s "Developer ID Application: ${SIGNAT
 
 cp ../../License.html "${FILES}/License.html"
 cp ../../History.txt "${FILES}/History.txt"
+mkdir -p "${FILES}/.background"
 cp Logo_White.icns "${FILES}/.background/Logo_White.icns"
 
 # Create the disk image
-hdiutil create "$DMG" -ov -fs HFS+ -format UDRW -volname "${APPNAME}" -srcfolder "${FILES}"
-
-DEVICE=$(hdiutil attach -readwrite -noverify "${DMG}" | egrep '^/dev/' | sed 1q | awk '{print $1}')
-sleep 2
-
-pushd /Volumes/"${APPNAME}"
-ln -s /Applications
-rm -f .DS_Store
-popd
-
-echo '
-   tell application "Finder"
-     tell disk "'${APPNAME}'"
-           open
-           set current view of container window to icon view
-           set toolbar visible of container window to false
-           set the bounds of container window to {400, 100, 962, 600}
-           set viewOptions to the icon view options of container window
-           set arrangement of viewOptions to not arranged
-           set icon size of viewOptions to 72
-           set background picture of viewOptions to file ".background:Logo_White.icns"
-           set position of item "'${APPNAME}'.app" of container window to {125, 175}
-           set position of item "Applications" of container window to {275, 200}
-           set position of item "License.html" of container window to {450, 175}
-           set position of item "History.txt" of container window to {450, 275}
-           close
-     end tell
-   end tell
-' | osascript
-
-hdiutil detach "${DEVICE}"
-sleep 2
-
-# convert to compressed image, delete temp image
-hdiutil convert "$DMG" -format UDBZ -o "${APPNAME}.dmg"
+ln -s /Applications "${FILES}/Applications"
+hdiutil create "${APPNAME}.dmg" -ov -fs HFS+ -format UDBZ -volname "${APPNAME}" -srcfolder "${FILES}"
 codesign_file -f --deep --options=runtime -s "Developer ID Application: ${SIGNATURE}" -i "${BUNDLEID}" --verbose "${APPNAME}.dmg"
 
 rm -rf "${FILES}"
-rm -f "$DMG"
